@@ -1,59 +1,67 @@
 # SkillSwap
 
-**Roll Number:** `[2601010016]`
+**Roll Number:** 2601010016
+**Live link:** [ADD VERCEL LINK]
 
-SkillSwap is a peer skill exchange web app where students pay each other in time credits. Built with React + Vite, plain CSS, and `localStorage` persistence (no backend or login required).
+A peer skill exchange where students teach what they know, book sessions with each other and pay in time credits instead of money.
 
-## Completed Features
+React + Vite + plain CSS. Data is stored in localStorage. No backend, login or API keys.
 
-- **Landing & Navigation**:
-  - Displays `Roll Number: [2601010016]` prominently in the header.
-  - Tab navigation across **Marketplace**, **Wallet**, **My Sessions**, and **Mentor Desk**.
-  - Member switcher dropdown for 4 demo members (`Aarav Sharma`, `Priya Nair`, `Rohan Verma`, `Meera Iyer`) that updates all views immediately.
-  - **Reset Demo** button to regenerate seed data relative to the current time.
-- **Marketplace**:
-  - 12+ seeded skill offers displaying title, mentor, category, level (`Beginner`/`Intermediate`/`Advanced`), duration (`30` or `60` min), cost (`1–5` credits), average rating, and open slot count.
-  - Combined search (by title or mentor), category filter, level filter, and sort (highest rated, lowest cost, highest cost).
-  - Enforces 7-day slot window, disables booking on fully booked offers (`Fully Booked`) and own offers.
-- **Wallet**:
-  - Every member starts with `10` credits.
-  - Balance is always dynamically calculated as `10 + sum of ledger entries`.
-  - Ledger displays date, type (`booking`, `refund`, `earning`), booking ID, and credit amount.
-- **Booking Validation & Engine (`src/logic/skillSwapEngine.js`)**:
-  - All `bookSession`, `cancelBooking`, `completeBooking`, `rateBooking`, and `createOffer` logic and validation live in one module.
-  - Blocks booking with specific error messages for: own offer, past or taken slot, 3 active `Booked` sessions limit, overlapping session times, and insufficient credits.
-  - Deducts credits immediately on booking, records a ledger entry, and issues a unique booking ID (`BK-xxxx`).
-- **My Sessions**:
-  - Lists learner bookings with booking ID, skill, mentor, time range, credits, and status (`Booked`, `Completed`, `Cancelled`).
-  - Cancellation policy: full refund if cancelled `>= 2` hours before start; `Math.floor(cost * 0.5)` if `< 2` hours before start. Frees the slot and logs the refund in the ledger.
-  - Completed sessions can be rated `1–5` exactly once, updating the offer's average rating.
-- **Mentor Desk**:
-  - Form to create new offers with validation for title, category, level, duration, cost (`1–5`), and at least one future slot within 7 days.
-  - Lists bookings on the mentor's offers sorted by start time.
-  - **Mark Completed** works only for `Booked` sessions after their start time, crediting the mentor with an `earning` ledger entry.
-- **Seed Data**:
-  - Relative to initial load or reset time, including: a `Booked` session already started (`BK-1001`), a `Booked` session starting in 1 hour (`BK-1002`), a `Booked` session starting in 5 hours (`BK-1003`), a `Completed` unrated session (`BK-1004`), and a fully booked offer (`offer-12`).
+## Completed features
+- Marketplace: 12+ seed offers with all details, search, category, level, and duration filters, sorting, Fully Booked, own-offer block, Grid/List toggle, and category pictorials
+- Wallet: 10 starting credits, balance always calculated from the ledger
+- Booking: all five blocks with specific messages, unique booking ID, one learner per slot
+- My Sessions: cancel with the 2-hour rule, slot release, one rating per completed session
+- Mentor Desk: validated offer creation, bookings sorted by time, complete only after start
+- Demo member switcher, Reset Demo, persistence, responsive layout, bilingual User Manual (English & Hindi)
+- 4 themes (Warm Atelier, Midnight Studio, Nordic Mint, Classic Slate) with blurred background and smooth CSS animations
 
-## Running Locally & Verification
+## AI chatbot
+- **What it does:** Answers questions about your live credit balance, recommends affordable open sessions, explains booking/refund/mentor rules, evaluates math expressions, and answers general study/coding/design questions.
+- **How it works:** Local rule-based & state-aware assistant running directly in the browser (`src/components/AiChatbot.jsx`), with no external API keys required.
+- **How to open it:** Click the floating **Ask SkillSwap AI** button in the bottom-right corner.
+- **Limits:** Cannot book, cancel, or complete sessions on your behalf, and does not connect to a cloud LLM.
 
-```bash
-npm install
-npm run dev       # Start local dev server
-node --test tests/skillSwapEngine.test.mjs  # Run business-rule unit tests
-npm run lint      # Run oxlint
-npm run build     # Build production bundle in dist/
-```
+## How to use
+1. Pick a demo member.
+2. Search the Marketplace, open an offer's slots and click Book.
+3. Check the deduction in Wallet and the session in My Sessions.
+4. Switch to the mentor and use Mentor Desk to mark it completed after its start time.
+5. Switch back to the learner and rate it.
 
-## Deploying to Vercel
+## Credit rules
+- Everyone starts with 10 credits; a session costs 1 to 5.
+- Cancel 2 hours or more before start for a full refund; later, 50% rounded down.
+- The mentor is paid only when the session is marked completed.
 
-Push this repository to GitHub (or run `npx vercel`) and import it in Vercel. Vercel automatically detects Vite (`npm run build` -> `dist/`).
+All rules are in `src/logic/skillSwapEngine.js`; screens are in `src/App.jsx` and `src/components/`.
 
-## AI Tools Used
+## Demo script (press Reset Demo first)
+| Scenario | Steps |
+|---|---|
+| Limit of 3 | Book 3 open slots across different times, then try a 4th booking |
+| Not enough credits | Switch to a member with fewer credits than an offer's cost and click Book |
+| Overlap | Book a slot whose time overlaps one of your existing `Booked` sessions |
+| Own offer | Try to book an offer where you are the mentor (disabled & blocked in logic) |
+| Slot taken | Try to book a slot already reserved by another learner |
+| Past slot | Try to book a slot whose start time is in the past |
+| Successful booking | Book any open slot, then check Wallet for the ledger deduction |
+| 50% refund (`< 2h`) | Aarav: cancel `BK-1002` (starts in 1 hour, cost 4 → 2 credit refund) |
+| Full refund (`>= 2h`) | Aarav: cancel `BK-1003` (starts in 5 hours, cost 2 → 2 credit refund) |
+| Complete session | Aarav: Mentor Desk → Mark Completed on `BK-1001` (already started) |
+| Rate once | Rohan: My Sessions → rate `BK-1004` (Completed & unrated) |
 
-- **Antigravity (Google DeepMind)** — used for project scaffolding, core engine implementation, UI components, CSS styling, and automated unit test verification.
+## AI tools used
+- Claude
+- Antigravity
 
-## Known Issues & Limitations
+## Development tools
+- Git (version control)
+- GitHub (source code hosting)
 
-- All data is stored in browser `localStorage` (`skillswap_state_v1`), so state is per-browser and does not sync across devices.
-- Time-based UI states (e.g., whether a session has passed its start time for **Mark Completed** or crossed the 2-hour cancellation threshold) evaluate on render/action rather than via a background 1-second interval timer; clicking a tab or action always uses the real current time.
-- `oxlint` reports 4 minor `react(purity)` warnings for reading `Date.now()` / `new Date()` during component render.
+## Known issues
+- Data is per browser; other devices do not share it.
+- Booking overlap checks your sessions as a learner, not the ones you are teaching.
+- A mentor can create two different offers with slots at the same time.
+- Editing or deleting offers is not supported.
+- Optional enhancements (CSV export, calendar, leaderboard) are not included.
